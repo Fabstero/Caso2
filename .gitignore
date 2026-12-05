@@ -363,5 +363,8 @@ MigrationBackup/
 FodyWeavers.xsd
 # SQLite runtime database files
 *.db
+!veterinaria.db
+!Veterinaria.db
 *.db-shm
 *.db-wal
+
