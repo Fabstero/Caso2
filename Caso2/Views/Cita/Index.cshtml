@@ -1,0 +1,236 @@
+@{
+    ViewData["Title"] = "Citas Médicas";
+    var idMascotaHistorial = ViewBag.IdMascotaHistorial as int?;
+}
+
+<section class="page-header rounded-3 px-4">
+    <div class="page-header-content">
+        <div>
+            <h1 class="page-title"><i class="bi bi-calendar2-check-fill"></i>Gestión de Citas Médicas</h1>
+            <p class="page-subtitle">Agenda citas sin duplicar horario por mascota, revisa citas futuras ordenadas por fecha y consulta el historial médico.</p>
+        </div>
+        <button type="button" class="btn btn-crear" data-bs-toggle="modal" data-bs-target="#modalCrearCita">
+            <i class="bi bi-calendar-plus-fill"></i> Agendar Cita
+        </button>
+    </div>
+</section>
+
+<ul class="nav nav-pills clinic-tabs mb-3 gap-2" id="tabsCitas" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="tab-futuras-btn" data-bs-toggle="pill" data-bs-target="#pane-futuras" type="button" role="tab" aria-controls="pane-futuras" aria-selected="true">
+            <i class="bi bi-clock-fill me-1"></i>Citas Futuras
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-todas-btn" data-bs-toggle="pill" data-bs-target="#pane-todas" type="button" role="tab" aria-controls="pane-todas" aria-selected="false">
+            <i class="bi bi-calendar3 me-1"></i>Todas las Citas
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-historial-btn" data-bs-toggle="pill" data-bs-target="#pane-historial" type="button" role="tab" aria-controls="pane-historial" aria-selected="false">
+            <i class="bi bi-clipboard2-pulse-fill me-1"></i>Historial por Mascota
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="tabsCitasContent">
+    <!-- Tab 1: Citas Futuras ordenadas por fecha -->
+    <div class="tab-pane fade show active" id="pane-futuras" role="tabpanel" aria-labelledby="tab-futuras-btn">
+        <section class="table-card">
+            <div class="table-card-header d-flex justify-content-between align-items-center">
+                <h2 class="table-card-title"><i class="bi bi-calendar-event-fill"></i>Citas Futuras Ordenadas por Fecha</h2>
+            </div>
+            <div class="table-responsive">
+                <table id="tblCitasFuturas" class="table table-hover align-middle w-100">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Fecha y Hora</th>
+                            <th>Mascota</th>
+                            <th>Dueño</th>
+                            <th>Motivo</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- Tab 2: Todas las Citas -->
+    <div class="tab-pane fade" id="pane-todas" role="tabpanel" aria-labelledby="tab-todas-btn">
+        <section class="table-card">
+            <div class="table-card-header d-flex justify-content-between align-items-center">
+                <h2 class="table-card-title"><i class="bi bi-list-check"></i>Registro General de Citas</h2>
+            </div>
+            <div class="table-responsive">
+                <table id="tblTodasCitas" class="table table-hover align-middle w-100">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Fecha y Hora</th>
+                            <th>Mascota</th>
+                            <th>Dueño</th>
+                            <th>Motivo</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- Tab 3: Historial Médico por Mascota -->
+    <div class="tab-pane fade" id="pane-historial" role="tabpanel" aria-labelledby="tab-historial-btn">
+        <section class="filter-panel">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-7 col-lg-6">
+                    <label for="selectMascotaHistorial" class="form-label"><i class="bi bi-search-heart text-primary me-1"></i>Seleccione una mascota para consultar su historial médico</label>
+                    <select id="selectMascotaHistorial" class="form-select" data-initial-mascota="@(idMascotaHistorial?.ToString() ?? string.Empty)">
+                        <option value="">-- Seleccione una mascota --</option>
+                    </select>
+                </div>
+                <div class="col-md-5 col-lg-6">
+                    <div id="resumenMascotaHistorial" class="history-summary-box d-none">
+                        <strong id="histNombreMascota"></strong>
+                        <div class="small text-muted" id="histDetalleMascota"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="table-card">
+            <div class="table-card-header">
+                <h2 class="table-card-title"><i class="bi bi-journal-medical"></i>Historial de Citas de la Mascota</h2>
+            </div>
+            <div class="p-4" id="contenedorTablaHistorial">
+                <p class="text-muted mb-0">Seleccione una mascota para visualizar todas sus citas pasadas y futuras.</p>
+            </div>
+        </section>
+    </div>
+</div>
+
+<!-- Modal Agendar Cita -->
+<div class="modal fade" id="modalCrearCita" tabindex="-1" aria-labelledby="modalCrearCitaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content vehicle-modal">
+            <div class="modal-header vehicle-modal-header">
+                <div class="vehicle-modal-heading">
+                    <div class="vehicle-modal-icon">
+                        <i class="bi bi-calendar-plus-fill"></i>
+                    </div>
+                    <div>
+                        <span class="vehicle-modal-eyebrow">Agenda Veterinaria</span>
+                        <h5 class="modal-title" id="modalCrearCitaLabel">Agendar Cita Médica</h5>
+                        <p class="vehicle-modal-subtitle mb-0">Seleccione la mascota, fecha, hora y motivo de la consulta.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <form id="formCrearCita" novalidate>
+                <div class="modal-body vehicle-modal-body">
+                    <div id="mensajeCrearCita" class="alert d-none" role="alert"></div>
+
+                    <div class="mb-3 vehicle-field">
+                        <label for="crearIdMascotaCita" class="form-label">Mascota</label>
+                        <div class="vehicle-control">
+                            <i class="bi bi-heart"></i>
+                            <select class="form-select" id="crearIdMascotaCita" name="idMascota" required>
+                                <option value="">Seleccione una mascota...</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 vehicle-field">
+                        <label for="crearFechaHoraCita" class="form-label">Fecha y Hora</label>
+                        <div class="vehicle-control">
+                            <i class="bi bi-calendar-event"></i>
+                            <input type="datetime-local" class="form-control" id="crearFechaHoraCita" name="fechaHora" required />
+                        </div>
+                        <small class="text-muted">El sistema evita automáticamente agendar dos citas para la misma mascota en la misma fecha y hora.</small>
+                    </div>
+
+                    <div class="mb-2 vehicle-field">
+                        <label for="crearMotivoCita" class="form-label">Motivo de la Consulta</label>
+                        <div class="vehicle-control vehicle-control-textarea">
+                            <i class="bi bi-chat-left-text"></i>
+                            <textarea class="form-control" id="crearMotivoCita" name="motivo" rows="3" placeholder="Ej: Vacunación anual, control general, revisión dermatológica..." required maxlength="300"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer vehicle-modal-footer">
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-modal-primary" id="btnGuardarCita">
+                        <i class="bi bi-check-lg me-1"></i>Agendar Cita
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar Cita -->
+<div class="modal fade" id="modalEditarCita" tabindex="-1" aria-labelledby="modalEditarCitaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content vehicle-modal">
+            <div class="modal-header vehicle-modal-header">
+                <div class="vehicle-modal-heading">
+                    <div class="vehicle-modal-icon">
+                        <i class="bi bi-pencil-square"></i>
+                    </div>
+                    <div>
+                        <span class="vehicle-modal-eyebrow">Agenda Veterinaria</span>
+                        <h5 class="modal-title" id="modalEditarCitaLabel">Editar Cita Médica</h5>
+                        <p class="vehicle-modal-subtitle mb-0">Modifique la mascota, fecha, hora o motivo de la cita.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <form id="formEditarCita" novalidate>
+                <input type="hidden" id="editarIdCita" name="idCita" />
+                <div class="modal-body vehicle-modal-body">
+                    <div id="mensajeEditarCita" class="alert d-none" role="alert"></div>
+
+                    <div class="mb-3 vehicle-field">
+                        <label for="editarIdMascotaCita" class="form-label">Mascota</label>
+                        <div class="vehicle-control">
+                            <i class="bi bi-heart"></i>
+                            <select class="form-select" id="editarIdMascotaCita" name="idMascota" required>
+                                <option value="">Seleccione una mascota...</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 vehicle-field">
+                        <label for="editarFechaHoraCita" class="form-label">Fecha y Hora</label>
+                        <div class="vehicle-control">
+                            <i class="bi bi-calendar-event"></i>
+                            <input type="datetime-local" class="form-control" id="editarFechaHoraCita" name="fechaHora" required />
+                        </div>
+                    </div>
+
+                    <div class="mb-2 vehicle-field">
+                        <label for="editarMotivoCita" class="form-label">Motivo de la Consulta</label>
+                        <div class="vehicle-control vehicle-control-textarea">
+                            <i class="bi bi-chat-left-text"></i>
+                            <textarea class="form-control" id="editarMotivoCita" name="motivo" rows="3" required maxlength="300"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer vehicle-modal-footer">
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-modal-primary" id="btnActualizarCita">
+                        <i class="bi bi-check-lg me-1"></i>Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/cita.js" asp-append-version="true"></script>
+}

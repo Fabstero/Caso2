@@ -1,0 +1,133 @@
+@model Caso2.Application.Dtos.ResumenClinicaDto
+@{
+    ViewData["Title"] = "Inicio";
+}
+
+<section class="home-page">
+    <div class="home-heading">
+        <h1>Clínica Veterinaria<br /><span>Mascotas Costa Rica.</span></h1>
+        <p>Administra dueños, pacientes, citas médicas e historial clínico desde un solo lugar.</p>
+    </div>
+
+    @if (ViewBag.ApiError != null)
+    {
+        <div class="alert alert-warning d-flex align-items-center mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+            <div>@ViewBag.ApiError</div>
+        </div>
+    }
+
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="metric-card">
+                <div class="metric-icon metric-icon-primary">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <div>
+                    <span class="metric-label">Dueños Registrados</span>
+                    <h3 class="metric-value">@Model.TotalDuenos</h3>
+                    <small class="text-muted">Clientes activos en clínica</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="metric-card">
+                <div class="metric-icon metric-icon-success">
+                    <i class="bi bi-hearts"></i>
+                </div>
+                <div>
+                    <span class="metric-label">Mascotas</span>
+                    <h3 class="metric-value">@Model.TotalMascotas</h3>
+                    <small class="text-muted">Pacientes registrados</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="metric-card">
+                <div class="metric-icon metric-icon-info">
+                    <i class="bi bi-calendar-event-fill"></i>
+                </div>
+                <div>
+                    <span class="metric-label">Citas Futuras</span>
+                    <h3 class="metric-value">@Model.CitasFuturas</h3>
+                    <small class="text-muted">@Model.CitasHoy programadas para hoy</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="metric-card">
+                <div class="metric-icon metric-icon-warning">
+                    <i class="bi bi-clipboard2-pulse-fill"></i>
+                </div>
+                <div>
+                    <span class="metric-label">Total de Citas</span>
+                    <h3 class="metric-value">@Model.TotalCitas</h3>
+                    <small class="text-muted">Historial acumulado</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <a class="home-feature" asp-controller="Cita" asp-action="Index">
+        <div class="home-feature-icon"><i class="bi bi-calendar2-check-fill"></i></div>
+        <div class="home-feature-copy">
+            <span class="home-feature-label">AGENDA Y CONSULTAS</span>
+            <h2>Gestión de Citas Médicas e Historial</h2>
+            <p>Programa citas sin choques de horario por mascota, consulta las citas futuras ordenadas por fecha y revisa el historial médico completo.</p>
+        </div>
+        <span class="home-feature-link">Ir a citas <i class="bi bi-arrow-up-right"></i></span>
+    </a>
+
+    <a class="home-feature" asp-controller="Dueno" asp-action="Index">
+        <div class="home-feature-icon"><i class="bi bi-people-fill"></i></div>
+        <div class="home-feature-copy">
+            <span class="home-feature-label">CLIENTES</span>
+            <h2>Gestión de Dueños de Mascotas</h2>
+            <p>Registra, edita y consulta clientes con validación de teléfono de 8 dígitos y protección contra eliminación si aún tienen mascotas asociadas.</p>
+        </div>
+        <span class="home-feature-link">Ver dueños <i class="bi bi-arrow-up-right"></i></span>
+    </a>
+
+    <a class="home-feature" asp-controller="Mascota" asp-action="Index">
+        <div class="home-feature-icon"><i class="bi bi-hearts"></i></div>
+        <div class="home-feature-copy">
+            <span class="home-feature-label">PACIENTES</span>
+            <h2>Gestión de Mascotas</h2>
+            <p>Administra mascotas asociadas a cada dueño, filtra pacientes por propietario, valida edad no negativa y accede directo a su historial clínico.</p>
+        </div>
+        <span class="home-feature-link">Ver mascotas <i class="bi bi-arrow-up-right"></i></span>
+    </a>
+
+    @if (Model.ProximasCitas.Any())
+    {
+        <section class="table-card mt-4">
+            <div class="table-card-header d-flex justify-content-between align-items-center">
+                <h2 class="table-card-title"><i class="bi bi-clock-history"></i>Próximas Citas Programadas</h2>
+                <a class="btn btn-sm btn-outline-primary fw-semibold" asp-controller="Cita" asp-action="Index">Ver agenda completa</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Fecha y Hora</th>
+                            <th>Mascota</th>
+                            <th>Dueño</th>
+                            <th>Motivo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var cita in Model.ProximasCitas)
+                        {
+                            <tr>
+                                <td class="fw-semibold font-monospace">@cita.FechaHora.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@cita.NombreMascota <span class="badge rounded-pill text-bg-light border ms-1">@cita.EspecieMascota</span></td>
+                                <td>@cita.NombreDueno</td>
+                                <td>@cita.Motivo</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+</section>

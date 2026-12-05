@@ -1,0 +1,243 @@
+@{
+    ViewData["Title"] = "Mascotas";
+    var idDuenoFiltro = ViewBag.IdDuenoFiltro as int?;
+}
+
+<section class="page-header rounded-3 px-4">
+    <div class="page-header-content">
+        <div>
+            <h1 class="page-title"><i class="bi bi-hearts"></i>Gestión de Mascotas</h1>
+            <p class="page-subtitle">Registra pacientes asociados a cada dueño, filtra por propietario y consulta su historial médico.</p>
+        </div>
+        <button type="button" class="btn btn-crear" data-bs-toggle="modal" data-bs-target="#modalCrearMascota">
+            <i class="bi bi-plus-circle-fill"></i> Nueva Mascota
+        </button>
+    </div>
+</section>
+
+<section class="filter-panel">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-6 col-lg-5">
+            <label for="filtroDueno" class="form-label"><i class="bi bi-funnel-fill text-primary me-1"></i>Filtrar mascotas por dueño</label>
+            <select id="filtroDueno" class="form-select" data-initial-dueno="@(idDuenoFiltro?.ToString() ?? string.Empty)">
+                <option value="">Todos los dueños</option>
+            </select>
+        </div>
+        <div class="col-md-6 col-lg-7 d-flex gap-2">
+            <button type="button" id="btnLimpiarFiltroDueno" class="btn btn-outline-secondary fw-semibold">
+                <i class="bi bi-x-circle me-1"></i>Mostrar todas
+            </button>
+        </div>
+    </div>
+</section>
+
+<section class="table-card">
+    <div class="table-card-header d-flex justify-content-between align-items-center">
+        <h2 class="table-card-title"><i class="bi bi-list-ul"></i>Mascotas Registradas</h2>
+    </div>
+    <div class="table-responsive">
+        <table id="tblMascotas" class="table table-hover align-middle w-100">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Especie</th>
+                    <th>Edad</th>
+                    <th>Dueño</th>
+                    <th>Citas</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Modal Crear Mascota -->
+<div class="modal fade" id="modalCrearMascota" tabindex="-1" aria-labelledby="modalCrearMascotaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content vehicle-modal">
+            <div class="modal-header vehicle-modal-header">
+                <div class="vehicle-modal-heading">
+                    <div class="vehicle-modal-icon">
+                        <i class="bi bi-plus-circle-fill"></i>
+                    </div>
+                    <div>
+                        <span class="vehicle-modal-eyebrow">Pacientes</span>
+                        <h5 class="modal-title" id="modalCrearMascotaLabel">Registrar Mascota</h5>
+                        <p class="vehicle-modal-subtitle mb-0">Asocie la mascota a un dueño e indique su especie y edad.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <form id="formCrearMascota" novalidate>
+                <div class="modal-body vehicle-modal-body">
+                    <div id="mensajeCrearMascota" class="alert d-none" role="alert"></div>
+
+                    <div class="mb-3 vehicle-field">
+                        <label for="crearIdDuenoMascota" class="form-label">Dueño</label>
+                        <div class="vehicle-control">
+                            <i class="bi bi-person-check"></i>
+                            <select class="form-select" id="crearIdDuenoMascota" name="idDueno" required>
+                                <option value="">Seleccione un dueño...</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 vehicle-field">
+                        <label for="crearNombreMascota" class="form-label">Nombre de la Mascota</label>
+                        <div class="vehicle-control">
+                            <i class="bi bi-heart"></i>
+                            <input type="text" class="form-control" id="crearNombreMascota" name="nombre" placeholder="Ej: Max" required maxlength="100" />
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-7 vehicle-field">
+                            <label for="crearEspecieMascota" class="form-label">Especie</label>
+                            <div class="vehicle-control">
+                                <i class="bi bi-tag"></i>
+                                <select class="form-select" id="crearEspecieMascota" name="especie" required>
+                                    <option value="">Seleccione...</option>
+                                    <option value="Perro">Perro</option>
+                                    <option value="Gato">Gato</option>
+                                    <option value="Ave">Ave</option>
+                                    <option value="Conejo">Conejo</option>
+                                    <option value="Hámster">Hámster</option>
+                                    <option value="Tortuga">Tortuga</option>
+                                    <option value="Otro">Otro</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-5 vehicle-field">
+                            <label for="crearEdadMascota" class="form-label">Edad (años)</label>
+                            <div class="vehicle-control">
+                                <i class="bi bi-hash"></i>
+                                <input type="number" class="form-control" id="crearEdadMascota" name="edad" min="0" max="100" value="0" required />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer vehicle-modal-footer">
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-modal-primary" id="btnGuardarMascota">
+                        <i class="bi bi-check-lg me-1"></i>Guardar Mascota
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar Mascota -->
+<div class="modal fade" id="modalEditarMascota" tabindex="-1" aria-labelledby="modalEditarMascotaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content vehicle-modal">
+            <div class="modal-header vehicle-modal-header">
+                <div class="vehicle-modal-heading">
+                    <div class="vehicle-modal-icon">
+                        <i class="bi bi-pencil-square"></i>
+                    </div>
+                    <div>
+                        <span class="vehicle-modal-eyebrow">Pacientes</span>
+                        <h5 class="modal-title" id="modalEditarMascotaLabel">Editar Mascota</h5>
+                        <p class="vehicle-modal-subtitle mb-0">Actualice la información del paciente veterinario.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <form id="formEditarMascota" novalidate>
+                <input type="hidden" id="editarIdMascota" name="idMascota" />
+                <div class="modal-body vehicle-modal-body">
+                    <div id="mensajeEditarMascota" class="alert d-none" role="alert"></div>
+
+                    <div class="mb-3 vehicle-field">
+                        <label for="editarIdDuenoMascota" class="form-label">Dueño</label>
+                        <div class="vehicle-control">
+                            <i class="bi bi-person-check"></i>
+                            <select class="form-select" id="editarIdDuenoMascota" name="idDueno" required>
+                                <option value="">Seleccione un dueño...</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 vehicle-field">
+                        <label for="editarNombreMascota" class="form-label">Nombre de la Mascota</label>
+                        <div class="vehicle-control">
+                            <i class="bi bi-heart"></i>
+                            <input type="text" class="form-control" id="editarNombreMascota" name="nombre" required maxlength="100" />
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-7 vehicle-field">
+                            <label for="editarEspecieMascota" class="form-label">Especie</label>
+                            <div class="vehicle-control">
+                                <i class="bi bi-tag"></i>
+                                <select class="form-select" id="editarEspecieMascota" name="especie" required>
+                                    <option value="">Seleccione...</option>
+                                    <option value="Perro">Perro</option>
+                                    <option value="Gato">Gato</option>
+                                    <option value="Ave">Ave</option>
+                                    <option value="Conejo">Conejo</option>
+                                    <option value="Hámster">Hámster</option>
+                                    <option value="Tortuga">Tortuga</option>
+                                    <option value="Otro">Otro</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-5 vehicle-field">
+                            <label for="editarEdadMascota" class="form-label">Edad (años)</label>
+                            <div class="vehicle-control">
+                                <i class="bi bi-hash"></i>
+                                <input type="number" class="form-control" id="editarEdadMascota" name="edad" min="0" max="100" required />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer vehicle-modal-footer">
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-modal-primary" id="btnActualizarMascota">
+                        <i class="bi bi-check-lg me-1"></i>Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Historial Médico de la Mascota -->
+<div class="modal fade" id="modalHistorialMascota" tabindex="-1" aria-labelledby="modalHistorialMascotaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content vehicle-modal">
+            <div class="modal-header vehicle-modal-header">
+                <div class="vehicle-modal-heading">
+                    <div class="vehicle-modal-icon">
+                        <i class="bi bi-clipboard2-pulse-fill"></i>
+                    </div>
+                    <div>
+                        <span class="vehicle-modal-eyebrow">Historial Médico</span>
+                        <h5 class="modal-title" id="modalHistorialMascotaLabel">Citas de <span id="tituloNombreMascotaHistorial"></span></h5>
+                        <p class="vehicle-modal-subtitle mb-0" id="subtituloHistorialMascota">Consulta completa de citas médicas registradas.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body vehicle-modal-body">
+                <div id="contenedorHistorialMascota">
+                    <p class="text-muted mb-0">Cargando historial médico...</p>
+                </div>
+            </div>
+            <div class="modal-footer vehicle-modal-footer">
+                <a id="enlaceIrACitasMascota" href="/Cita" class="btn btn-outline-primary fw-semibold">
+                    <i class="bi bi-calendar-plus me-1"></i>Ver / Agendar en Citas
+                </a>
+                <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/mascota.js" asp-append-version="true"></script>
+}

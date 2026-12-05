@@ -1,0 +1,170 @@
+@{
+    ViewData["Title"] = "Dueños";
+}
+
+<section class="page-header rounded-3 px-4">
+    <div class="page-header-content">
+        <div>
+            <h1 class="page-title"><i class="bi bi-people-fill"></i>Gestión de Dueños</h1>
+            <p class="page-subtitle">Registra, consulta, edita y administra los dueños de mascotas de la clínica.</p>
+        </div>
+        <button type="button" class="btn btn-crear" data-bs-toggle="modal" data-bs-target="#modalCrearDueno">
+            <i class="bi bi-person-plus-fill"></i> Nuevo Dueño
+        </button>
+    </div>
+</section>
+
+<section class="table-card">
+    <div class="table-card-header d-flex justify-content-between align-items-center">
+        <h2 class="table-card-title"><i class="bi bi-card-list"></i>Dueños Registrados</h2>
+    </div>
+    <div class="table-responsive">
+        <table id="tblDuenos" class="table table-hover align-middle w-100">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre Completo</th>
+                    <th>Teléfono</th>
+                    <th>Mascotas</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Modal Crear Dueño -->
+<div class="modal fade" id="modalCrearDueno" tabindex="-1" aria-labelledby="modalCrearDuenoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content vehicle-modal">
+            <div class="modal-header vehicle-modal-header">
+                <div class="vehicle-modal-heading">
+                    <div class="vehicle-modal-icon">
+                        <i class="bi bi-person-plus-fill"></i>
+                    </div>
+                    <div>
+                        <span class="vehicle-modal-eyebrow">Clientes</span>
+                        <h5 class="modal-title" id="modalCrearDuenoLabel">Registrar Dueño</h5>
+                        <p class="vehicle-modal-subtitle mb-0">Ingrese el nombre y número telefónico de 8 dígitos.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <form id="formCrearDueno" novalidate>
+                <div class="modal-body vehicle-modal-body">
+                    <div id="mensajeCrearDueno" class="alert d-none" role="alert"></div>
+
+                    <div class="mb-3 vehicle-field">
+                        <label for="crearNombreDueno" class="form-label">Nombre Completo</label>
+                        <div class="vehicle-control">
+                            <i class="bi bi-person"></i>
+                            <input type="text" class="form-control" id="crearNombreDueno" name="nombre" placeholder="Ej: Carlos Rodríguez Mora" required maxlength="150" />
+                        </div>
+                    </div>
+
+                    <div class="mb-2 vehicle-field">
+                        <label for="crearTelefonoDueno" class="form-label">Teléfono (8 dígitos)</label>
+                        <div class="vehicle-control">
+                            <i class="bi bi-telephone"></i>
+                            <input type="text" class="form-control" id="crearTelefonoDueno" name="telefono" placeholder="Ej: 88881234" required maxlength="9" />
+                        </div>
+                        <small class="text-muted">Formato válido: 8 dígitos numéricos (ej. 88881234 o 8888-1234).</small>
+                    </div>
+                </div>
+                <div class="modal-footer vehicle-modal-footer">
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-modal-primary" id="btnGuardarDueno">
+                        <i class="bi bi-check-lg me-1"></i>Guardar Dueño
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar Dueño -->
+<div class="modal fade" id="modalEditarDueno" tabindex="-1" aria-labelledby="modalEditarDuenoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content vehicle-modal">
+            <div class="modal-header vehicle-modal-header">
+                <div class="vehicle-modal-heading">
+                    <div class="vehicle-modal-icon">
+                        <i class="bi bi-pencil-square"></i>
+                    </div>
+                    <div>
+                        <span class="vehicle-modal-eyebrow">Clientes</span>
+                        <h5 class="modal-title" id="modalEditarDuenoLabel">Editar Dueño</h5>
+                        <p class="vehicle-modal-subtitle mb-0">Actualice los datos de contacto del propietario.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <form id="formEditarDueno" novalidate>
+                <input type="hidden" id="editarIdDueno" name="idDueno" />
+                <div class="modal-body vehicle-modal-body">
+                    <div id="mensajeEditarDueno" class="alert d-none" role="alert"></div>
+
+                    <div class="mb-3 vehicle-field">
+                        <label for="editarNombreDueno" class="form-label">Nombre Completo</label>
+                        <div class="vehicle-control">
+                            <i class="bi bi-person"></i>
+                            <input type="text" class="form-control" id="editarNombreDueno" name="nombre" required maxlength="150" />
+                        </div>
+                    </div>
+
+                    <div class="mb-2 vehicle-field">
+                        <label for="editarTelefonoDueno" class="form-label">Teléfono (8 dígitos)</label>
+                        <div class="vehicle-control">
+                            <i class="bi bi-telephone"></i>
+                            <input type="text" class="form-control" id="editarTelefonoDueno" name="telefono" required maxlength="9" />
+                        </div>
+                        <small class="text-muted">Formato válido: 8 dígitos numéricos (ej. 88881234 o 8888-1234).</small>
+                    </div>
+                </div>
+                <div class="modal-footer vehicle-modal-footer">
+                    <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-modal-primary" id="btnActualizarDueno">
+                        <i class="bi bi-check-lg me-1"></i>Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Ver Mascotas del Dueño -->
+<div class="modal fade" id="modalMascotasDueno" tabindex="-1" aria-labelledby="modalMascotasDuenoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content vehicle-modal">
+            <div class="modal-header vehicle-modal-header">
+                <div class="vehicle-modal-heading">
+                    <div class="vehicle-modal-icon">
+                        <i class="bi bi-hearts"></i>
+                    </div>
+                    <div>
+                        <span class="vehicle-modal-eyebrow">Mascotas por Dueño</span>
+                        <h5 class="modal-title" id="modalMascotasDuenoLabel">Mascotas de <span id="tituloNombreDueno"></span></h5>
+                        <p class="vehicle-modal-subtitle mb-0">Listado de mascotas registradas a nombre de este cliente.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body vehicle-modal-body">
+                <div id="contenedorMascotasDueno">
+                    <p class="text-muted mb-0">Cargando mascotas...</p>
+                </div>
+            </div>
+            <div class="modal-footer vehicle-modal-footer">
+                <a id="enlaceAdministrarMascotas" href="/Mascota" class="btn btn-outline-primary fw-semibold">
+                    <i class="bi bi-box-arrow-up-right me-1"></i>Administrar en Mascotas
+                </a>
+                <button type="button" class="btn btn-modal-cancel" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/dueno.js" asp-append-version="true"></script>
+}
