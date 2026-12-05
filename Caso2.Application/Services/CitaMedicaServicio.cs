@@ -8,6 +8,13 @@ namespace Caso2.Application.Services;
 
 public class CitaMedicaServicio : ICitaMedicaServicio
 {
+    private static readonly HashSet<string> EstadosValidos = new(StringComparer.Ordinal)
+    {
+        "Scheduled",
+        "Completed",
+        "Cancelled"
+    };
+
     private readonly ICitaMedicaRepository _citaRepository;
     private readonly IMascotaRepository _mascotaRepository;
     private readonly IDuenoRepository _duenoRepository;
@@ -58,7 +65,7 @@ public class CitaMedicaServicio : ICitaMedicaServicio
         var ahora = DateTime.Now;
         var hoy = DateTime.Today;
         var futuras = citas
-            .Where(c => c.FechaHora >= ahora)
+            .Where(c => c.FechaHora >= ahora && !string.Equals(c.Estado, "Cancelled", StringComparison.Ordinal))
             .OrderBy(c => c.FechaHora)
             .ToList();
 
@@ -68,14 +75,14 @@ public class CitaMedicaServicio : ICitaMedicaServicio
             TotalMascotas = mascotas.Count,
             TotalCitas = citas.Count,
             CitasFuturas = futuras.Count,
-            CitasHoy = citas.Count(c => c.FechaHora.Date == hoy),
+            CitasHoy = citas.Count(c => c.FechaHora.Date == hoy && !string.Equals(c.Estado, "Cancelled", StringComparison.Ordinal)),
             ProximasCitas = _mapper.Map<List<CitaMedicaDto>>(futuras.Take(5).ToList())
         };
     }
 
     public async Task<Respuesta<CitaMedicaDto>> CrearCitaAsync(CitaMedicaDto citaDto)
     {
-        var (error, fechaNormalizada) = ValidarCampos(citaDto);
+        var (error, fechaNormalizada, estadoNormalizado) = ValidarCampos(citaDto);
         if (error != null)
         {
             return error;
@@ -106,7 +113,9 @@ public class CitaMedicaServicio : ICitaMedicaServicio
         {
             IdMascota = citaDto.IdMascota,
             FechaHora = fechaNormalizada,
-            Motivo = citaDto.Motivo.Trim()
+            Motivo = citaDto.Motivo.Trim(),
+            Notas = string.IsNullOrWhiteSpace(citaDto.Notas) ? null : citaDto.Notas.Trim(),
+            Estado = estadoNormalizado
         };
 
         try
@@ -143,7 +152,7 @@ public class CitaMedicaServicio : ICitaMedicaServicio
             };
         }
 
-        var (error, fechaNormalizada) = ValidarCampos(citaDto);
+        var (error, fechaNormalizada, estadoNormalizado) = ValidarCampos(citaDto);
         if (error != null)
         {
             return error;
@@ -186,7 +195,9 @@ public class CitaMedicaServicio : ICitaMedicaServicio
             IdCita = citaDto.IdCita,
             IdMascota = citaDto.IdMascota,
             FechaHora = fechaNormalizada,
-            Motivo = citaDto.Motivo.Trim()
+            Motivo = citaDto.Motivo.Trim(),
+            Notas = string.IsNullOrWhiteSpace(citaDto.Notas) ? null : citaDto.Notas.Trim(),
+            Estado = estadoNormalizado
         };
 
         try
@@ -237,7 +248,7 @@ public class CitaMedicaServicio : ICitaMedicaServicio
         };
     }
 
-    private static (Respuesta<CitaMedicaDto>? Error, DateTime FechaNormalizada) ValidarCampos(CitaMedicaDto dto)
+    private static (Respuesta<CitaMedicaDto>? Error, DateTime FechaNormalizada, string EstadoNormalizado) ValidarCampos(CitaMedicaDto dto)
     {
         if (dto.IdMascota <= 0)
         {
@@ -246,7 +257,7 @@ public class CitaMedicaServicio : ICitaMedicaServicio
                 EsCorrecto = false,
                 Codigo = 400,
                 Mensaje = "Debe seleccionar una mascota válida para la cita."
-            }, default);
+            }, default, "Scheduled");
         }
 
         if (dto.FechaHora == default || dto.FechaHora.Year < 2000 || dto.FechaHora.Year > 2100)
@@ -256,7 +267,7 @@ public class CitaMedicaServicio : ICitaMedicaServicio
                 EsCorrecto = false,
                 Codigo = 400,
                 Mensaje = "Debe indicar una fecha y hora válida para la cita."
-            }, default);
+            }, default, "Scheduled");
         }
 
         if (string.IsNullOrWhiteSpace(dto.Motivo))
@@ -266,7 +277,18 @@ public class CitaMedicaServicio : ICitaMedicaServicio
                 EsCorrecto = false,
                 Codigo = 400,
                 Mensaje = "El motivo de la cita es obligatorio."
-            }, default);
+            }, default, "Scheduled");
+        }
+
+        var estado = string.IsNullOrWhiteSpace(dto.Estado) ? "Scheduled" : dto.Estado.Trim();
+        if (!EstadosValidos.Contains(estado))
+        {
+            return (new Respuesta<CitaMedicaDto>
+            {
+                EsCorrecto = false,
+                Codigo = 400,
+                Mensaje = "El estado de la cita debe ser 'Scheduled', 'Completed' o 'Cancelled'."
+            }, default, "Scheduled");
         }
 
         var fechaNormalizada = new DateTime(
@@ -278,6 +300,6 @@ public class CitaMedicaServicio : ICitaMedicaServicio
             0,
             DateTimeKind.Unspecified);
 
-        return (null, fechaNormalizada);
+        return (null, fechaNormalizada, estado);
     }
 }

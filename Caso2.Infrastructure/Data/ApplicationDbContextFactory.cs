@@ -8,10 +8,10 @@ public class ApplicationDbContextFactory : IDesignTimeDbContextFactory<Applicati
     public ApplicationDbContext CreateDbContext(string[] args)
     {
         var optionsBuilder = new DbContextOptionsBuilder<ApplicationDbContext>();
-        var connectionString = Environment.GetEnvironmentVariable("CASO2_SQLSERVER_CONNECTION")
-            ?? "Server=(localdb)\\mssqllocaldb;Database=MascotasCostaRicaDB;Trusted_Connection=True;TrustServerCertificate=True;";
+        var connectionString = Environment.GetEnvironmentVariable("CASO2_SQLITE_CONNECTION")
+            ?? "Data Source=veterinaria.db;Foreign Keys=True";
 
-        optionsBuilder.UseSqlServer(connectionString);
+        optionsBuilder.UseSqlite(connectionString);
         return new ApplicationDbContext(optionsBuilder.Options);
     }
 }

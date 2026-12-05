@@ -327,14 +327,24 @@
                     return;
                 }
 
+                const badgeEstado = (estado) => {
+                    if (estado === 'Completed') {
+                        return '<span class="badge rounded-pill text-bg-success"><i class="bi bi-check-circle me-1"></i>Completada</span>';
+                    }
+                    if (estado === 'Cancelled') {
+                        return '<span class="badge rounded-pill text-bg-danger"><i class="bi bi-x-circle me-1"></i>Cancelada</span>';
+                    }
+                    return '<span class="badge rounded-pill text-bg-primary"><i class="bi bi-clock me-1"></i>Programada</span>';
+                };
+
                 const filas = citas.map((c) => `
                     <tr>
                         <td class="fw-semibold font-monospace">${formatearFechaHora(c.fechaHora)}</td>
-                        <td>${escaparHtml(c.motivo)}</td>
-                        <td>${c.esFutura
-                            ? '<span class="badge rounded-pill text-bg-primary"><i class="bi bi-clock me-1"></i>Próxima</span>'
-                            : '<span class="badge rounded-pill text-bg-success"><i class="bi bi-check-circle me-1"></i>Realizada</span>'}
+                        <td>
+                            <div>${escaparHtml(c.motivo)}</div>
+                            ${c.notas ? `<small class="text-muted"><i class="bi bi-journal-text me-1"></i>${escaparHtml(c.notas)}</small>` : ''}
                         </td>
+                        <td>${badgeEstado(c.estado)}</td>
                     </tr>`).join('');
 
                 $('#contenedorHistorialMascota').html(`

@@ -29,7 +29,7 @@ public class CitaMedicaRepository : ICitaMedicaRepository
             .AsNoTracking()
             .Include(c => c.Mascota)
                 .ThenInclude(m => m!.Dueno)
-            .Where(c => c.FechaHora >= fechaReferencia)
+            .Where(c => c.FechaHora >= fechaReferencia && c.Estado != "Cancelled")
             .OrderBy(c => c.FechaHora)
             .ToListAsync();
     }
@@ -87,6 +87,8 @@ public class CitaMedicaRepository : ICitaMedicaRepository
         existente.IdMascota = cita.IdMascota;
         existente.FechaHora = cita.FechaHora;
         existente.Motivo = cita.Motivo;
+        existente.Notas = cita.Notas;
+        existente.Estado = cita.Estado;
 
         await _context.SaveChangesAsync();
         return true;

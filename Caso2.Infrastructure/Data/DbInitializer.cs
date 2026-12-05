@@ -7,15 +7,8 @@ public static class DbInitializer
 {
     public static async Task InicializarAsync(ApplicationDbContext context)
     {
-        var migraciones = context.Database.GetMigrations();
-        if (migraciones.Any())
-        {
-            await context.Database.MigrateAsync();
-        }
-        else
-        {
-            await context.Database.EnsureCreatedAsync();
-        }
+        await context.Database.EnsureCreatedAsync();
+        await context.Database.ExecuteSqlRawAsync("PRAGMA foreign_keys = ON;");
 
         if (!await context.Duenos.AnyAsync())
         {
@@ -23,23 +16,13 @@ public static class DbInitializer
             {
                 new()
                 {
-                    Nombre = "Carlos Rodríguez Mora",
-                    Telefono = "88112233"
+                    Nombre = "Sofía Brenes Mora",
+                    Telefono = "88421930"
                 },
                 new()
                 {
-                    Nombre = "María Fernanda Solano",
-                    Telefono = "87223344"
-                },
-                new()
-                {
-                    Nombre = "Andrés Jiménez Castro",
-                    Telefono = "86334455"
-                },
-                new()
-                {
-                    Nombre = "Sofía Vargas Brenes",
-                    Telefono = "85445566"
+                    Nombre = "Carlos Jiménez Rojas",
+                    Telefono = "70156482"
                 }
             };
 
@@ -50,14 +33,14 @@ public static class DbInitializer
             {
                 new()
                 {
-                    Nombre = "Max",
+                    Nombre = "Luna",
                     Especie = "Perro",
                     Edad = 4,
                     IdDueno = duenosIniciales[0].IdDueno
                 },
                 new()
                 {
-                    Nombre = "Luna",
+                    Nombre = "Milo",
                     Especie = "Gato",
                     Edad = 2,
                     IdDueno = duenosIniciales[0].IdDueno
@@ -66,22 +49,8 @@ public static class DbInitializer
                 {
                     Nombre = "Rocky",
                     Especie = "Perro",
-                    Edad = 6,
+                    Edad = 7,
                     IdDueno = duenosIniciales[1].IdDueno
-                },
-                new()
-                {
-                    Nombre = "Kiwi",
-                    Especie = "Ave",
-                    Edad = 1,
-                    IdDueno = duenosIniciales[2].IdDueno
-                },
-                new()
-                {
-                    Nombre = "Nala",
-                    Especie = "Gato",
-                    Edad = 3,
-                    IdDueno = duenosIniciales[3].IdDueno
                 }
             };
 
@@ -94,38 +63,24 @@ public static class DbInitializer
                 new()
                 {
                     IdMascota = mascotasIniciales[0].IdMascota,
-                    FechaHora = baseHoy.AddDays(-15).AddHours(9),
-                    Motivo = "Vacunación anual múltiple y desparasitación"
-                },
-                new()
-                {
-                    IdMascota = mascotasIniciales[2].IdMascota,
-                    FechaHora = baseHoy.AddDays(-7).AddHours(14).AddMinutes(30),
-                    Motivo = "Control general y limpieza dental"
+                    FechaHora = baseHoy.AddDays(-25).AddHours(9),
+                    Motivo = "Vacunación anual",
+                    Notas = "Refuerzo aplicado sin reacciones",
+                    Estado = "Completed"
                 },
                 new()
                 {
                     IdMascota = mascotasIniciales[0].IdMascota,
-                    FechaHora = baseHoy.AddDays(1).AddHours(10),
-                    Motivo = "Revisión de seguimiento post-vacuna"
+                    FechaHora = baseHoy.AddDays(10).AddHours(10).AddMinutes(30),
+                    Motivo = "Control general y desparasitación",
+                    Estado = "Scheduled"
                 },
                 new()
                 {
-                    IdMascota = mascotasIniciales[1].IdMascota,
-                    FechaHora = baseHoy.AddDays(2).AddHours(11).AddMinutes(30),
-                    Motivo = "Control de peso y chequeo preventivo"
-                },
-                new()
-                {
-                    IdMascota = mascotasIniciales[3].IdMascota,
-                    FechaHora = baseHoy.AddDays(3).AddHours(15),
-                    Motivo = "Revisión de plumaje y suplementación"
-                },
-                new()
-                {
-                    IdMascota = mascotasIniciales[4].IdMascota,
-                    FechaHora = baseHoy.AddDays(5).AddHours(9).AddMinutes(30),
-                    Motivo = "Refuerzo vacuna triple felina"
+                    IdMascota = mascotasIniciales[2].IdMascota,
+                    FechaHora = baseHoy.AddDays(13).AddHours(14),
+                    Motivo = "Revisión dental",
+                    Estado = "Scheduled"
                 }
             };
 

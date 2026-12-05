@@ -14,5 +14,7 @@ public class DuenoDto
     [RegularExpression(@"^\d{4}-?\d{4}$", ErrorMessage = "El teléfono debe tener un formato válido de 8 dígitos (ej. 88881234 o 8888-1234).")]
     public string Telefono { get; set; } = string.Empty;
 
+    public string FechaRegistro { get; set; } = string.Empty;
+
     public int CantidadMascotas { get; set; }
 }

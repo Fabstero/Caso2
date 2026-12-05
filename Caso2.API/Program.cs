@@ -5,6 +5,7 @@ using Caso2.Infrastructure.Data;
 using Caso2.Infrastructure.Repositories;
 using Caso2.Infrastructure.Repository;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -37,16 +38,27 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "Clínica Veterinaria Mascotas Costa Rica - API REST",
         Version = "v1",
-        Description = "API REST para la gestión de dueños, mascotas y citas médicas con Entity Framework Core y SQL Server."
+        Description = "API REST para la gestión de dueños, mascotas y citas médicas con Entity Framework Core y SQLite (veterinaria.db)."
     });
 });
 
-var conexion = builder.Configuration
-    .GetConnectionString("ConexionSQLServer")
-    ?? throw new InvalidOperationException("No se encontró la cadena de conexión 'ConexionSQLServer'.");
+var conexionOriginal = builder.Configuration
+    .GetConnectionString("ConexionSQLite")
+    ?? throw new InvalidOperationException("No se encontró la cadena de conexión 'ConexionSQLite'.");
+
+var sqliteBuilder = new SqliteConnectionStringBuilder(conexionOriginal);
+if (!string.IsNullOrWhiteSpace(sqliteBuilder.DataSource) &&
+    !Path.IsPathRooted(sqliteBuilder.DataSource) &&
+    !sqliteBuilder.DataSource.Equals(":memory:", StringComparison.OrdinalIgnoreCase))
+{
+    sqliteBuilder.DataSource = Path.GetFullPath(
+        Path.Combine(builder.Environment.ContentRootPath, sqliteBuilder.DataSource));
+}
+
+sqliteBuilder.ForeignKeys = true;
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(conexion));
+    options.UseSqlite(sqliteBuilder.ToString()));
 
 builder.Services.AddScoped(typeof(IRepositorioGenerico<>), typeof(RepositorioGenerico<>));
 builder.Services.AddScoped<IDuenoRepository, DuenoRepository>();

@@ -33,6 +33,23 @@
         return `${fecha.getFullYear()}-${pad(fecha.getMonth() + 1)}-${pad(fecha.getDate())}T${pad(fecha.getHours())}:${pad(fecha.getMinutes())}`;
     };
 
+    const renderMotivoConNotas = (motivo, notas) => {
+        const motivoHtml = `<div>${escaparHtml(motivo)}</div>`;
+        return notas
+            ? `${motivoHtml}<small class="text-muted"><i class="bi bi-journal-text me-1"></i>${escaparHtml(notas)}</small>`
+            : motivoHtml;
+    };
+
+    const renderBadgeEstado = (estado) => {
+        if (estado === 'Completed') {
+            return '<span class="badge rounded-pill text-bg-success"><i class="bi bi-check-circle me-1"></i>Completada</span>';
+        }
+        if (estado === 'Cancelled') {
+            return '<span class="badge rounded-pill text-bg-danger"><i class="bi bi-x-circle me-1"></i>Cancelada</span>';
+        }
+        return '<span class="badge rounded-pill text-bg-primary"><i class="bi bi-clock me-1"></i>Programada</span>';
+    };
+
     const CitaUI = {
         tablaFuturas: null,
         tablaTodas: null,
@@ -117,7 +134,7 @@
                     {
                         data: 'motivo',
                         title: 'Motivo',
-                        render: (data) => escaparHtml(data)
+                        render: (data, _type, row) => renderMotivoConNotas(data, row.notas)
                     },
                     {
                         data: null,
@@ -172,14 +189,12 @@
                     {
                         data: 'motivo',
                         title: 'Motivo',
-                        render: (data) => escaparHtml(data)
+                        render: (data, _type, row) => renderMotivoConNotas(data, row.notas)
                     },
                     {
-                        data: 'esFutura',
+                        data: 'estado',
                         title: 'Estado',
-                        render: (esFutura) => esFutura
-                            ? '<span class="badge rounded-pill text-bg-primary"><i class="bi bi-clock me-1"></i>Próxima</span>'
-                            : '<span class="badge rounded-pill text-bg-success"><i class="bi bi-check-circle me-1"></i>Realizada</span>'
+                        render: (estado) => renderBadgeEstado(estado)
                     },
                     {
                         data: null,
@@ -291,11 +306,8 @@
                     <tr>
                         <td>${c.idCita}</td>
                         <td class="fw-semibold font-monospace">${formatearFechaHora(c.fechaHora)}</td>
-                        <td>${escaparHtml(c.motivo)}</td>
-                        <td>${c.esFutura
-                            ? '<span class="badge rounded-pill text-bg-primary"><i class="bi bi-clock me-1"></i>Próxima</span>'
-                            : '<span class="badge rounded-pill text-bg-success"><i class="bi bi-check-circle me-1"></i>Realizada</span>'}
-                        </td>
+                        <td>${renderMotivoConNotas(c.motivo, c.notas)}</td>
+                        <td>${renderBadgeEstado(c.estado)}</td>
                         <td>
                             <div class="table-actions">
                                 <button type="button" class="btn-action btn-action-edit btn-editar-cita" data-id="${c.idCita}" title="Editar cita" aria-label="Editar cita">
@@ -315,7 +327,7 @@
                                 <tr>
                                     <th>ID</th>
                                     <th>Fecha y Hora</th>
-                                    <th>Motivo</th>
+                                    <th>Motivo y Notas</th>
                                     <th>Estado</th>
                                     <th>Acciones</th>
                                 </tr>
@@ -334,7 +346,9 @@
             const payload = {
                 idMascota: parseInt($('#crearIdMascotaCita').val(), 10) || 0,
                 fechaHora: $('#crearFechaHoraCita').val(),
-                motivo: $('#crearMotivoCita').val().trim()
+                motivo: $('#crearMotivoCita').val().trim(),
+                notas: $('#crearNotasCita').val().trim() || null,
+                estado: 'Scheduled'
             };
 
             if (payload.idMascota <= 0 || !payload.fechaHora || !payload.motivo) {
@@ -381,7 +395,9 @@
                 $('#editarIdCita').val(cita.idCita);
                 $('#editarIdMascotaCita').val(String(cita.idMascota));
                 $('#editarFechaHoraCita').val(formatearParaInputLocal(cita.fechaHora));
+                $('#editarEstadoCita').val(cita.estado || 'Scheduled');
                 $('#editarMotivoCita').val(cita.motivo);
+                $('#editarNotasCita').val(cita.notas || '');
 
                 bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditarCita')).show();
             } catch {
@@ -398,7 +414,9 @@
                 idCita: parseInt($('#editarIdCita').val(), 10),
                 idMascota: parseInt($('#editarIdMascotaCita').val(), 10) || 0,
                 fechaHora: $('#editarFechaHoraCita').val(),
-                motivo: $('#editarMotivoCita').val().trim()
+                motivo: $('#editarMotivoCita').val().trim(),
+                notas: $('#editarNotasCita').val().trim() || null,
+                estado: $('#editarEstadoCita').val() || 'Scheduled'
             };
 
             if (payload.idMascota <= 0 || !payload.fechaHora || !payload.motivo) {

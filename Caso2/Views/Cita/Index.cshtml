@@ -153,11 +153,19 @@
                         <small class="text-muted">El sistema evita automáticamente agendar dos citas para la misma mascota en la misma fecha y hora.</small>
                     </div>
 
-                    <div class="mb-2 vehicle-field">
+                    <div class="mb-3 vehicle-field">
                         <label for="crearMotivoCita" class="form-label">Motivo de la Consulta</label>
                         <div class="vehicle-control vehicle-control-textarea">
                             <i class="bi bi-chat-left-text"></i>
-                            <textarea class="form-control" id="crearMotivoCita" name="motivo" rows="3" placeholder="Ej: Vacunación anual, control general, revisión dermatológica..." required maxlength="300"></textarea>
+                            <textarea class="form-control" id="crearMotivoCita" name="motivo" rows="2" placeholder="Ej: Vacunación anual, control general, revisión dermatológica..." required maxlength="300"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="mb-2 vehicle-field">
+                        <label for="crearNotasCita" class="form-label">Notas clínicas <span class="text-muted fw-normal">(opcional)</span></label>
+                        <div class="vehicle-control vehicle-control-textarea">
+                            <i class="bi bi-journal-text"></i>
+                            <textarea class="form-control" id="crearNotasCita" name="notas" rows="2" placeholder="Observaciones adicionales..." maxlength="500"></textarea>
                         </div>
                     </div>
                 </div>
@@ -184,7 +192,7 @@
                     <div>
                         <span class="vehicle-modal-eyebrow">Agenda Veterinaria</span>
                         <h5 class="modal-title" id="modalEditarCitaLabel">Editar Cita Médica</h5>
-                        <p class="vehicle-modal-subtitle mb-0">Modifique la mascota, fecha, hora o motivo de la cita.</p>
+                        <p class="vehicle-modal-subtitle mb-0">Modifique la mascota, fecha, hora, estado o motivo de la cita.</p>
                     </div>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
@@ -204,19 +212,40 @@
                         </div>
                     </div>
 
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-7 vehicle-field">
+                            <label for="editarFechaHoraCita" class="form-label">Fecha y Hora</label>
+                            <div class="vehicle-control">
+                                <i class="bi bi-calendar-event"></i>
+                                <input type="datetime-local" class="form-control" id="editarFechaHoraCita" name="fechaHora" required />
+                            </div>
+                        </div>
+                        <div class="col-md-5 vehicle-field">
+                            <label for="editarEstadoCita" class="form-label">Estado</label>
+                            <div class="vehicle-control">
+                                <i class="bi bi-flag"></i>
+                                <select class="form-select" id="editarEstadoCita" name="estado" required>
+                                    <option value="Scheduled">Programada</option>
+                                    <option value="Completed">Completada</option>
+                                    <option value="Cancelled">Cancelada</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="mb-3 vehicle-field">
-                        <label for="editarFechaHoraCita" class="form-label">Fecha y Hora</label>
-                        <div class="vehicle-control">
-                            <i class="bi bi-calendar-event"></i>
-                            <input type="datetime-local" class="form-control" id="editarFechaHoraCita" name="fechaHora" required />
+                        <label for="editarMotivoCita" class="form-label">Motivo de la Consulta</label>
+                        <div class="vehicle-control vehicle-control-textarea">
+                            <i class="bi bi-chat-left-text"></i>
+                            <textarea class="form-control" id="editarMotivoCita" name="motivo" rows="2" required maxlength="300"></textarea>
                         </div>
                     </div>
 
                     <div class="mb-2 vehicle-field">
-                        <label for="editarMotivoCita" class="form-label">Motivo de la Consulta</label>
+                        <label for="editarNotasCita" class="form-label">Notas clínicas <span class="text-muted fw-normal">(opcional)</span></label>
                         <div class="vehicle-control vehicle-control-textarea">
-                            <i class="bi bi-chat-left-text"></i>
-                            <textarea class="form-control" id="editarMotivoCita" name="motivo" rows="3" required maxlength="300"></textarea>
+                            <i class="bi bi-journal-text"></i>
+                            <textarea class="form-control" id="editarNotasCita" name="notas" rows="2" maxlength="500"></textarea>
                         </div>
                     </div>
                 </div>
