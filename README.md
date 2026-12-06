@@ -5,7 +5,7 @@ Sistema web administrativo desarrollado en **.NET 10** con arquitectura por capa
 ## Estructura de la Solución (`Caso2.slnx`)
 
 - **`Caso2.Domain`**: Entidades de dominio (`Dueno`, `Mascota`, `CitaMedica`).
-- **`Caso2.Infrastructure`**: `ApplicationDbContext` mapeado al esquema de `veterinaria.db` (`Owners`, `Pets`, `Appointments`), `DbInitializer` con `PRAGMA foreign_keys = ON;`, script de referencia (`Data/schema.sql`), `IRepositorioGenerico<T>` / `RepositorioGenerico<T>` y repositorios específicos (`DuenoRepository`, `MascotaRepository`, `CitaMedicaRepository`).
+- **`Caso2.Infrastructure`**: `ApplicationDbContext` mapeado al esquema de `veterinaria.db` (`Owners`, `Pets`, `Appointments`), `DbInitializer` con `PRAGMA foreign_keys = ON;`, `IRepositorioGenerico<T>` / `RepositorioGenerico<T>` y repositorios específicos (`DuenoRepository`, `MascotaRepository`, `CitaMedicaRepository`).
 - **`Caso2.Application`**: DTOs (`DuenoDto`, `MascotaDto`, `CitaMedicaDto`, `ResumenClinicaDto`, `Respuesta<T>`), perfil de `AutoMapper` (`MapeoClases`) y servicios de negocio con validaciones (`DuenoServicio`, `MascotaServicio`, `CitaMedicaServicio`).
 - **`Caso2.API`**: API REST en ASP.NET Core con Swagger (`/swagger`) para dueños (`/api/duenos`), mascotas (`/api/mascotas`) y citas médicas (`/api/citas`).
 - **`Caso2`**: Aplicación Web MVC con Bootstrap 5, DataTables y SweetAlert2 que consume `Caso2.API` mediante `HttpClient` inyectado en el contenedor de dependencias.
