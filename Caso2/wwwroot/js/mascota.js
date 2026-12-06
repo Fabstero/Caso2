@@ -54,7 +54,7 @@
 
         poblarSelectoresDuenos() {
             const opciones = this.duenos
-                .map((d) => `<option value="${d.idDueno}">${escaparHtml(d.nombre)} (${escaparHtml(d.telefono)})</option>`)
+                .map((d) => `<option value="${d.idDueno}">${escaparHtml(d.nombre)}</option>`)
                 .join('');
 
             $('#filtroDueno').html(`<option value="">Todos los dueños</option>${opciones}`);
@@ -94,11 +94,7 @@
                     {
                         data: 'nombreDueno',
                         title: 'Dueño',
-                        render: (data, _type, row) => `
-                            <div>
-                                <div class="fw-semibold">${escaparHtml(data)}</div>
-                                <small class="text-muted font-monospace">${escaparHtml(row.telefonoDueno)}</small>
-                            </div>`
+                        render: (data) => `<span class="fw-semibold">${escaparHtml(data)}</span>`
                     },
                     {
                         data: 'cantidadCitas',

@@ -125,11 +125,7 @@
                     {
                         data: 'nombreDueno',
                         title: 'Dueño',
-                        render: (data, _type, row) => `
-                            <div>
-                                <div>${escaparHtml(data)}</div>
-                                <small class="text-muted font-monospace">${escaparHtml(row.telefonoDueno)}</small>
-                            </div>`
+                        render: (data) => escaparHtml(data)
                     },
                     {
                         data: 'motivo',
@@ -282,7 +278,7 @@
             const mascota = this.mascotas.find((m) => m.idMascota === idMascota);
             if (mascota) {
                 $('#histNombreMascota').text(`${mascota.nombre} (${mascota.especie})`);
-                $('#histDetalleMascota').text(`Edad: ${mascota.edad} ${mascota.edad === 1 ? 'año' : 'años'} · Dueño: ${mascota.nombreDueno} (${mascota.telefonoDueno})`);
+                $('#histDetalleMascota').text(`Edad: ${mascota.edad} ${mascota.edad === 1 ? 'año' : 'años'} · Dueño: ${mascota.nombreDueno}`);
                 $('#resumenMascotaHistorial').removeClass('d-none');
             }
 
@@ -395,6 +391,8 @@
                 $('#editarIdCita').val(cita.idCita);
                 $('#editarIdMascotaCita').val(String(cita.idMascota));
                 $('#editarFechaHoraCita').val(formatearParaInputLocal(cita.fechaHora));
+                const esCompletada = cita.estado === 'Completed';
+                $('#editarEstadoCita option[value="Scheduled"]').prop('disabled', esCompletada);
                 $('#editarEstadoCita').val(cita.estado || 'Scheduled');
                 $('#editarMotivoCita').val(cita.motivo);
                 $('#editarNotasCita').val(cita.notas || '');

@@ -65,7 +65,7 @@ public class CitaMedicaServicio : ICitaMedicaServicio
         var ahora = DateTime.Now;
         var hoy = DateTime.Today;
         var futuras = citas
-            .Where(c => c.FechaHora >= ahora && !string.Equals(c.Estado, "Cancelled", StringComparison.Ordinal))
+            .Where(c => c.FechaHora >= ahora && string.Equals(c.Estado, "Scheduled", StringComparison.Ordinal))
             .OrderBy(c => c.FechaHora)
             .ToList();
 
@@ -75,7 +75,7 @@ public class CitaMedicaServicio : ICitaMedicaServicio
             TotalMascotas = mascotas.Count,
             TotalCitas = citas.Count,
             CitasFuturas = futuras.Count,
-            CitasHoy = citas.Count(c => c.FechaHora.Date == hoy && !string.Equals(c.Estado, "Cancelled", StringComparison.Ordinal)),
+            CitasHoy = citas.Count(c => c.FechaHora.Date == hoy && string.Equals(c.Estado, "Scheduled", StringComparison.Ordinal)),
             ProximasCitas = _mapper.Map<List<CitaMedicaDto>>(futuras.Take(5).ToList())
         };
     }
@@ -169,6 +169,17 @@ public class CitaMedicaServicio : ICitaMedicaServicio
             };
         }
 
+        if (string.Equals(existente.Estado, "Completed", StringComparison.Ordinal) &&
+            string.Equals(estadoNormalizado, "Scheduled", StringComparison.Ordinal))
+        {
+            return new Respuesta<CitaMedicaDto>
+            {
+                EsCorrecto = false,
+                Codigo = 409,
+                Mensaje = "Una cita que ya fue marcada como completada no puede volver a estado 'Programada'."
+            };
+        }
+
         var mascota = await _mascotaRepository.ObtenerPorIdAsync(citaDto.IdMascota);
         if (mascota == null)
         {
@@ -186,7 +197,7 @@ public class CitaMedicaServicio : ICitaMedicaServicio
             {
                 EsCorrecto = false,
                 Codigo = 409,
-                Mensaje = $"La mascota '{mascota.Nombre}' ya tiene otra cita programada para el {fechaNormalizada:dd/MM/yyyy HH:mm}."
+                Mensaje = $"La mascota '{mascota.Nombre}' ya tiene otra cita registrada para el {fechaNormalizada:dd/MM/yyyy HH:mm}."
             };
         }
 

@@ -29,7 +29,7 @@ public class CitaMedicaRepository : ICitaMedicaRepository
             .AsNoTracking()
             .Include(c => c.Mascota)
                 .ThenInclude(m => m!.Dueno)
-            .Where(c => c.FechaHora >= fechaReferencia && c.Estado != "Cancelled")
+            .Where(c => c.FechaHora >= fechaReferencia && c.Estado == "Scheduled")
             .OrderBy(c => c.FechaHora)
             .ToListAsync();
     }
@@ -56,16 +56,19 @@ public class CitaMedicaRepository : ICitaMedicaRepository
 
     public async Task<bool> ExisteCitaEnMismaFechaHoraAsync(int idMascota, DateTime fechaHora, int? idCitaExcluir = null)
     {
-        var consulta = _context.CitasMedicas
+        var citasMascota = await _context.CitasMedicas
             .AsNoTracking()
-            .Where(c => c.IdMascota == idMascota && c.FechaHora == fechaHora);
+            .Where(c => c.IdMascota == idMascota)
+            .Select(c => new { c.IdCita, c.FechaHora })
+            .ToListAsync();
 
-        if (idCitaExcluir.HasValue)
-        {
-            consulta = consulta.Where(c => c.IdCita != idCitaExcluir.Value);
-        }
-
-        return await consulta.AnyAsync();
+        return citasMascota.Any(c =>
+            (!idCitaExcluir.HasValue || c.IdCita != idCitaExcluir.Value) &&
+            c.FechaHora.Year == fechaHora.Year &&
+            c.FechaHora.Month == fechaHora.Month &&
+            c.FechaHora.Day == fechaHora.Day &&
+            c.FechaHora.Hour == fechaHora.Hour &&
+            c.FechaHora.Minute == fechaHora.Minute);
     }
 
     public async Task<CitaMedica> CrearAsync(CitaMedica cita)
